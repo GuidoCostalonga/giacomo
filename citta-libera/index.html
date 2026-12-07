@@ -3822,56 +3822,69 @@ function disegnaArma(id){
 }
 /* --- i cittadini: personaggi stilizzati, non finte persone ---
    testa tonda e grande, corpo a goccia, braccia e gambe corte che ruotano
-   dall'articolazione. La forma semplice qui e' una scelta, non un ripiego. */
+   dall'articolazione. La forma semplice qui e' una scelta, non un ripiego.
+   Statura, corporatura, cappello e zaino vengono da un seme ricavato dal
+   colore: la stessa persona resta sempre uguale a se' stessa. */
 const CAPPELLI=[null,[0.86,0.24,0.22],[0.20,0.42,0.78],[0.96,0.78,0.20],[0.18,0.62,0.38],[0.92,0.92,0.94]];
 function disegnaPersona(x,y,z,ang,fase,col,pelle,vicino){
   const t=tint(col), c=Math.cos(ang), s=Math.sin(ang);
   const fx=(p,q)=>x+c*p-s*q, fy=(p,q)=>y+s*p+c*q;
   const fuori=TILT;                                            // assetto imposto da fuori (chi e' a terra)
-  const seme=Math.abs((t[0]*311+t[1]*577+t[2]*733))%1;         // sempre uguale per la stessa persona
+  const seme=Math.abs((t[0]*311+t[1]*577+t[2]*733))%1;
+  const s2=Math.abs((t[0]*97+t[1]*149+t[2]*211))%1;             // secondo seme, indipendente
+  const bimbo=s2<0.14;
+  const k=bimbo?0.66+s2*0.5:0.88+seme*0.24;                    // statura
+  const ciccia=0.92+s2*0.22;                                   // corporatura
   const sw=Math.sin(fase)*0.50;
   const pant=[t[0]*0.40+0.03,t[1]*0.42+0.04,t[2]*0.50+0.08];
-  const anca=z+0.70, spalla=z+1.12, testa=z+1.50;
+  const anca=z+0.70*k, spalla=z+1.12*k, testa=z+1.50*k;
   usaMesh(M.sfera);
-  /* gambe corte che ruotano dall'anca, con il piede tondo in fondo */
-  for(let l=-1;l<=1;l+=2){
-    const px=fx(0,0.115*l), py=fy(0,0.115*l);
+  for(let l=-1;l<=1;l+=2){                                     // gambe
+    const px=fx(0,0.115*k*l), py=fy(0,0.115*k*l);
     if(!fuori) preparaTilt(px,py,anca,ang,0,sw*l);
-    disegna(M.sfera,px,py,anca-0.34,ang,0.085,0.085,0.34,pant[0],pant[1],pant[2]);
-    disegna(M.sfera,fx(0.045,0.115*l),fy(0.045,0.115*l),anca-0.66,ang,0.135,0.105,0.075,0.12,0.12,0.14);
+    disegna(M.sfera,px,py,anca-0.34*k,ang,0.085*k*ciccia,0.085*k*ciccia,0.34*k,pant[0],pant[1],pant[2]);
+    disegna(M.sfera,fx(0.045*k,0.115*k*l),fy(0.045*k,0.115*k*l),anca-0.66*k,ang,
+            0.135*k,0.105*k,0.075*k,0.12,0.12,0.14);
     if(!fuori) TILT=null;
   }
-  /* corpo a goccia: largo sulle spalle, stretto in vita */
-  disegna(M.sfera,x,y,z+0.92,ang,0.20,0.235,0.30,t[0],t[1],t[2]);
-  /* braccia corte, al contrario delle gambe, con la mano tonda */
-  for(let l=-1;l<=1;l+=2){
-    const px=fx(0,0.245*l), py=fy(0,0.245*l);
+  disegna(M.sfera,x,y,z+0.92*k,ang,0.20*k*ciccia,0.235*k*ciccia,0.30*k,t[0],t[1],t[2]);
+  if(vicino&&s2>0.62){                                         // zaino sulle spalle
+    const zx=fx(-0.17*k,0), zy=fy(-0.17*k,0);
+    disegna(M.sfera,zx,zy,z+0.98*k,ang,0.10*k,0.155*k,0.18*k,
+            t[0]*0.35+0.12,t[1]*0.35+0.10,t[2]*0.35+0.08);
+  }
+  for(let l=-1;l<=1;l+=2){                                     // braccia
+    const px=fx(0,0.245*k*ciccia*l), py=fy(0,0.245*k*ciccia*l);
     if(!fuori) preparaTilt(px,py,spalla,ang,0,-sw*l);
-    disegna(M.sfera,px,py,spalla-0.17,ang,0.068,0.068,0.19,t[0]*0.88,t[1]*0.88,t[2]*0.9);
-    if(vicino) disegna(M.sfera,px,py,spalla-0.37,ang,0.082,0.082,0.082,pelle[0],pelle[1],pelle[2]);
+    disegna(M.sfera,px,py,spalla-0.17*k,ang,0.068*k,0.068*k,0.19*k,t[0]*0.88,t[1]*0.88,t[2]*0.9);
+    if(vicino) disegna(M.sfera,px,py,spalla-0.37*k,ang,0.082*k,0.082*k,0.082*k,pelle[0],pelle[1],pelle[2]);
     if(!fuori) TILT=null;
   }
-  /* testa grande e tonda */
-  disegna(M.sfera,x,y,testa,ang,0.245,0.235,0.245,pelle[0],pelle[1],pelle[2]);
+  disegna(M.sfera,x,y,testa,ang,0.245*k,0.235*k,0.245*k,pelle[0],pelle[1],pelle[2]);
   if(vicino){
     const cap=CAPPELLI[Math.floor(seme*CAPPELLI.length)%CAPPELLI.length];
-    if(cap){                                                   // cappello
-      disegna(M.sfera,x,y,testa+0.16,ang,0.21,0.205,0.13,cap[0],cap[1],cap[2]);
-      disegna(M.sfera,fx(0.07,0),fy(0.07,0),testa+0.10,ang,0.27,0.24,0.025,cap[0]*0.85,cap[1]*0.85,cap[2]*0.85);
-    } else {                                                   // capelli
+    if(cap){
+      disegna(M.sfera,x,y,testa+0.16*k,ang,0.21*k,0.205*k,0.13*k,cap[0],cap[1],cap[2]);
+      disegna(M.sfera,fx(0.07*k,0),fy(0.07*k,0),testa+0.10*k,ang,0.27*k,0.24*k,0.025*k,
+              cap[0]*0.85,cap[1]*0.85,cap[2]*0.85);
+    } else {
       const cp=0.22+seme*0.4;
-      disegna(M.sfera,x,y,testa+0.10,ang,0.235,0.228,0.145,pelle[0]*cp,pelle[1]*cp*0.9,pelle[2]*cp*0.85);
+      disegna(M.sfera,x,y,testa+0.10*k,ang,0.235*k,0.228*k,0.145*k,
+              pelle[0]*cp,pelle[1]*cp*0.9,pelle[2]*cp*0.85);
     }
     for(let l=-1;l<=1;l+=2){                                   // occhi
-      disegna(M.sfera,fx(0.205,0.085*l),fy(0.205,0.085*l),testa+0.035,ang,0.055,0.055,0.062,0.98,0.98,1);
-      disegna(M.sfera,fx(0.245,0.085*l),fy(0.245,0.085*l),testa+0.035,ang,0.028,0.03,0.034,0.08,0.09,0.12);
+      disegna(M.sfera,fx(0.205*k,0.085*k*l),fy(0.205*k,0.085*k*l),testa+0.035*k,ang,
+              0.055*k,0.055*k,0.062*k,0.98,0.98,1);
+      disegna(M.sfera,fx(0.245*k,0.085*k*l),fy(0.245*k,0.085*k*l),testa+0.035*k,ang,
+              0.028*k,0.03*k,0.034*k,0.08,0.09,0.12);
     }
     usaMesh(M.box);                                            // bocca
-    disegna(M.box,fx(0.225,0),fy(0.225,0),testa-0.08,ang,0.03,0.085,0.022,0.45,0.22,0.22);
+    disegna(M.box,fx(0.225*k,0),fy(0.225*k,0),testa-0.08*k,ang,0.03*k,0.085*k,0.022*k,0.45,0.22,0.22);
   }
   TILT=fuori;                                                  // chi aveva inclinato se lo ritrova
   usaMesh(M.box);
 }
+
 
 
 
