@@ -1,5 +1,5 @@
 /* Citta Libera 3D - funziona anche senza rete */
-const CACHE = 'citta-libera-v28';
+const CACHE = 'citta-libera-v29';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './icona-180.png', './icona-512.png',
   './tex/asfalto.jpg',
@@ -29,15 +29,18 @@ const FILES = [
   './tex/ins-tech.jpg',
   './tex/intonaco.jpg',
   './tex/legno.jpg',
+  './tex/linea.jpg',
   './tex/marciapiede.jpg',
   './tex/piano.jpg',
+  './tex/ruota.jpg',
   './tex/tegole.jpg',
   './tex/telone.jpg',
   './tex/vernice.jpg',
   './tex/vernice2.jpg',
   './tex/vernice3.jpg',
   './tex/vetrina.jpg',
-  './tex/vetroauto.jpg'
+  './tex/vetroauto.jpg',
+  './tex/vetrorotto.jpg'
 ];
 
 self.addEventListener('install', e => {

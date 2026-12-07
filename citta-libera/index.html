@@ -2415,7 +2415,8 @@ function caricaFoto(){
              ['griglia','griglia.jpg'],   ['telone','telone.jpg'],
              ['vernice','vernice.jpg'],   ['vernice2','vernice2.jpg'],
              ['vernice3','vernice3.jpg'], ['vetroAuto','vetroauto.jpg'],
-             ['facciataNotte','facciatanotte.png']];
+             ['facciataNotte','facciatanotte.png'], ['ruota','ruota.jpg'],
+             ['linea','linea.jpg'],       ['vetroRotto','vetrorotto.jpg']];
   for(const [k,f] of set) fotoIn(TEX[k],'tex/'+f);
   for(const k of TIPI_INSEGNA){
     INSEGNE[k]=texDa((x,S)=>{x.fillStyle='#8c8c8c';x.fillRect(0,0,S,S);},4);
