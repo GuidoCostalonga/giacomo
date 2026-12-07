@@ -1,6 +1,43 @@
 /* Citta Libera 3D - funziona anche senza rete */
-const CACHE = 'citta-libera-v26';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icona-180.png', './icona-512.png'];
+const CACHE = 'citta-libera-v27';
+const FILES = [
+  './', './index.html', './manifest.webmanifest', './icona-180.png', './icona-512.png',
+  './tex/asfalto.jpg',
+  './tex/chioma.png',
+  './tex/corteccia.jpg',
+  './tex/cromo.jpg',
+  './tex/erba.jpg',
+  './tex/facciata.jpg',
+  './tex/facciatanotte.png',
+  './tex/ghiaia.jpg',
+  './tex/griglia.jpg',
+  './tex/ins-alim.jpg',
+  './tex/ins-armi.jpg',
+  './tex/ins-bar.jpg',
+  './tex/ins-benz.jpg',
+  './tex/ins-conc.jpg',
+  './tex/ins-farm.jpg',
+  './tex/ins-ferr.jpg',
+  './tex/ins-imm.jpg',
+  './tex/ins-mini.jpg',
+  './tex/ins-off.jpg',
+  './tex/ins-party.jpg',
+  './tex/ins-past.jpg',
+  './tex/ins-pizz.jpg',
+  './tex/ins-sport.jpg',
+  './tex/ins-tech.jpg',
+  './tex/intonaco.jpg',
+  './tex/legno.jpg',
+  './tex/marciapiede.jpg',
+  './tex/piano.jpg',
+  './tex/tegole.jpg',
+  './tex/telone.jpg',
+  './tex/vernice.jpg',
+  './tex/vernice2.jpg',
+  './tex/vernice3.jpg',
+  './tex/vetrina.jpg',
+  './tex/vetroauto.jpg'
+];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

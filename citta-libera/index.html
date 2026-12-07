@@ -160,9 +160,6 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1013;
   font-family:inherit;margin-top:12px}
 #play:active{background:#ffbe12}
 .foot{text-align:center;font-size:11px;opacity:.45;margin-top:12px}
-#tasto-home{display:block;text-align:center;margin-top:14px;color:#eef1f5;opacity:.6;text-decoration:none;
-  font-size:12px;font-weight:700}
-#tasto-home:hover{opacity:1}
 #newgame{width:100%;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:transparent;
   color:#eef1f5;font-weight:700;font-size:13px;font-family:inherit;margin-top:8px;display:none}
 /* telefono in orizzontale: tutto piu' compatto, niente sovrapposizioni */
@@ -283,7 +280,6 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1013;
     </label>
     <button id="play">GIOCA</button>
     <button id="newgame">NUOVA PARTITA</button>
-    <a id="tasto-home" href="/">&#8962; Torna alla pagina principale</a>
     <div class="foot">@ginopizza</div>
   </div>
 </div>
@@ -2434,6 +2430,51 @@ function texDa(disegna,size,alfa){
   void alfa; return t;
 }
 const TEX={};
+/* --- foto al posto del disegnato: arrivano dopo, e se mancano resta il disegno --- */
+function fotoIn(tex,file,ripeti){
+  if(!tex) return;
+  const im=new Image();
+  im.onload=()=>{
+    try{
+      gl.bindTexture(gl.TEXTURE_2D,tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      const w=(ripeti===false)?gl.CLAMP_TO_EDGE:gl.REPEAT;
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      const ax=gl.getExtension('EXT_texture_filter_anisotropic')||
+               gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+      if(ax) gl.texParameterf(gl.TEXTURE_2D,ax.TEXTURE_MAX_ANISOTROPY_EXT,
+                              Math.min(8,gl.getParameter(ax.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    }catch(e){}
+  };
+  im.src=file;
+}
+const INSEGNE={};
+const TIPI_INSEGNA=['alim','bar','mini','pizz','past','farm','sport','tech','party',
+                    'ferr','benz','off','conc','armi','imm'];
+function caricaFoto(){
+  const set=[['asfalto','asfalto.jpg'],   ['erba','erba.jpg'],
+             ['marciapiede','marciapiede.jpg'], ['facciata','facciata.jpg'],
+             ['piano','piano.jpg'],       ['intonaco','intonaco.jpg'],
+             ['tegole','tegole.jpg'],     ['ghiaia','ghiaia.jpg'],
+             ['legno','legno.jpg'],       ['corteccia','corteccia.jpg'],
+             ['chioma','chioma.png'],     ['vetrina','vetrina.jpg'],
+             ['lamiera','vernice2.jpg'],  ['cromo','cromo.jpg'],
+             ['griglia','griglia.jpg'],   ['telone','telone.jpg'],
+             ['vernice','vernice.jpg'],   ['vernice2','vernice2.jpg'],
+             ['vernice3','vernice3.jpg'], ['vetroAuto','vetroauto.jpg'],
+             ['facciataNotte','facciatanotte.png']];
+  for(const [k,f] of set) fotoIn(TEX[k],'tex/'+f);
+  for(const k of TIPI_INSEGNA){
+    INSEGNE[k]=texDa((x,S)=>{x.fillStyle='#8c8c8c';x.fillRect(0,0,S,S);},4);
+    fotoIn(INSEGNE[k],'tex/ins-'+k+'.jpg',false);
+  }
+}
 function creaTexture(){
   /* facciata: una campata di 3.4 x 3.2 m con finestra, telaio, davanzale */
   TEX.facciata=texDa((x,S)=>{
@@ -3968,7 +4009,13 @@ function disegnaScena(){
   for(const sh of shops){
     const d=dist2cam(sh.x,sh.y); if(d>90) continue;
     const t=tint(sh.c), a=[0,Math.PI*0.5,Math.PI,-Math.PI*0.5][sh.side]||0;
-    if(notte>0.4){
+    const tIns=INSEGNE[sh.def.k]||null;
+    if(tIns){                                                  // insegna fotografata
+      usaMesh({buf:M.box.buf,n:M.box.n,tex:tIns,piatto:notte>0.4?1:0});
+      const b=notte>0.4?1.35:1;
+      disegna(M.box,sh.x,sh.y,3.7,a,0.25,2.6,0.9,b,b,b);
+      usaMesh(M.box);
+    } else if(notte>0.4){
       usaMesh({buf:M.box.buf,n:M.box.n,tex:TEX.piatta,piatto:1});
       disegna(M.box,sh.x,sh.y,3.7,a,0.25,2.6,0.9,t[0]*1.4+0.25,t[1]*1.4+0.25,t[2]*1.4+0.25);
       usaMesh(M.box);
@@ -4299,7 +4346,7 @@ function targhette(){                                 // nome e vita degli altri
 let glPronto=false;
 function initGL(){
   if(!gl) return false;
-  initShader(); creaTexture(); primitive(); costruisciCitta(); creaOmbre(); aggiornaLuce(0);
+  initShader(); creaTexture(); caricaFoto(); primitive(); costruisciCitta(); creaOmbre(); aggiornaLuce(0);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
