@@ -1,8 +1,9 @@
 /* Citta Libera 3D - funziona anche senza rete */
-const CACHE = 'citta-libera-v27';
+const CACHE = 'citta-libera-v28';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './icona-180.png', './icona-512.png',
   './tex/asfalto.jpg',
+  './tex/avvio.jpg',
   './tex/chioma.png',
   './tex/corteccia.jpg',
   './tex/cromo.jpg',
