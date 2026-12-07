@@ -3897,6 +3897,11 @@ function disegnaPersona(x,y,z,ang,fase,col,pelle,vicino,puoEssereRobot){
     disegnaRobot(x,y,z,ang,fase,[t[0],t[1],t[2]],vicino,bimbo?0.80:k,fuori);
     return;
   }
+  /* i cyborg: un lato di carne e uno di metallo */
+  const cyb=!!puoEssereRobot&&seme>0.62&&seme<=0.80;
+  const lato=s2<0.5?1:-1;                                      // da che parte sta il metallo
+  const met=[0.70,0.73,0.78], snodo=[0.26,0.28,0.32];
+  const spia=[t[0]*1.5+0.25,t[1]*1.5+0.25,t[2]*1.5+0.25];
   const ciccia=0.92+s2*0.22;                                   // corporatura
   const sw=Math.sin(fase)*0.50;
   const pant=[t[0]*0.40+0.03,t[1]*0.42+0.04,t[2]*0.50+0.08];
@@ -3905,9 +3910,18 @@ function disegnaPersona(x,y,z,ang,fase,col,pelle,vicino,puoEssereRobot){
   for(let l=-1;l<=1;l+=2){                                     // gambe
     const px=fx(0,0.115*k*l), py=fy(0,0.115*k*l);
     if(!fuori) preparaTilt(px,py,anca,ang,0,sw*l);
-    disegna(M.sfera,px,py,anca-0.34*k,ang,0.085*k*ciccia,0.085*k*ciccia,0.34*k,pant[0],pant[1],pant[2]);
-    disegna(M.sfera,fx(0.045*k,0.115*k*l),fy(0.045*k,0.115*k*l),anca-0.66*k,ang,
-            0.135*k,0.105*k,0.075*k,0.12,0.12,0.14);
+    if(cyb&&l===lato){                                         // gamba meccanica
+      usaMesh(M.box);
+      disegna(M.box,px,py,anca-0.40*k,ang,0.115*k,0.125*k,0.40*k,met[0],met[1],met[2]);
+      disegna(M.box,px,py,anca-0.26*k,ang,0.13*k,0.14*k,0.06*k,snodo[0],snodo[1],snodo[2]);
+      disegna(M.box,fx(0.045*k,0.115*k*l),fy(0.045*k,0.115*k*l),anca-0.52*k,ang,
+              0.22*k,0.155*k,0.085*k,snodo[0],snodo[1],snodo[2]);
+      usaMesh(M.sfera);
+    } else {
+      disegna(M.sfera,px,py,anca-0.34*k,ang,0.085*k*ciccia,0.085*k*ciccia,0.34*k,pant[0],pant[1],pant[2]);
+      disegna(M.sfera,fx(0.045*k,0.115*k*l),fy(0.045*k,0.115*k*l),anca-0.66*k,ang,
+              0.135*k,0.105*k,0.075*k,0.12,0.12,0.14);
+    }
     if(!fuori) TILT=null;
   }
   disegna(M.sfera,x,y,z+0.92*k,ang,0.20*k*ciccia,0.235*k*ciccia,0.30*k,t[0],t[1],t[2]);
@@ -3919,9 +3933,26 @@ function disegnaPersona(x,y,z,ang,fase,col,pelle,vicino,puoEssereRobot){
   for(let l=-1;l<=1;l+=2){                                     // braccia
     const px=fx(0,0.245*k*ciccia*l), py=fy(0,0.245*k*ciccia*l);
     if(!fuori) preparaTilt(px,py,spalla,ang,0,-sw*l);
-    disegna(M.sfera,px,py,spalla-0.17*k,ang,0.068*k,0.068*k,0.19*k,t[0]*0.88,t[1]*0.88,t[2]*0.9);
-    if(vicino) disegna(M.sfera,px,py,spalla-0.37*k,ang,0.082*k,0.082*k,0.082*k,pelle[0],pelle[1],pelle[2]);
+    if(cyb&&l===lato){                                         // braccio meccanico
+      disegna(M.sfera,px,py,spalla,ang,0.085*k,0.085*k,0.085*k,snodo[0],snodo[1],snodo[2]);
+      usaMesh(M.box);
+      disegna(M.box,px,py,spalla-0.34*k,ang,0.085*k,0.09*k,0.34*k,met[0],met[1],met[2]);
+      if(vicino) disegna(M.box,px,py,spalla-0.44*k,ang,0.095*k,0.10*k,0.10*k,snodo[0],snodo[1],snodo[2]);
+      usaMesh(M.sfera);
+    } else {
+      disegna(M.sfera,px,py,spalla-0.17*k,ang,0.068*k,0.068*k,0.19*k,t[0]*0.88,t[1]*0.88,t[2]*0.9);
+      if(vicino) disegna(M.sfera,px,py,spalla-0.37*k,ang,0.082*k,0.082*k,0.082*k,pelle[0],pelle[1],pelle[2]);
+    }
     if(!fuori) TILT=null;
+  }
+  if(cyb){                                                     // piastra sul petto
+    usaMesh(M.box);
+    disegna(M.box,fx(0.145*k,0.06*k*lato),fy(0.145*k,0.06*k*lato),z+0.84*k,ang,
+            0.04*k,0.17*k,0.20*k,met[0],met[1],met[2]);
+    usaMesh({buf:M.box.buf,n:M.box.n,tex:TEX.piatta,piatto:1});
+    disegna(M.box,fx(0.175*k,0.06*k*lato),fy(0.175*k,0.06*k*lato),z+0.90*k,ang,
+            0.02*k,0.05*k,0.05*k,spia[0],spia[1],spia[2]);
+    usaMesh(M.sfera);
   }
   disegna(M.sfera,x,y,testa,ang,0.245*k,0.235*k,0.245*k,pelle[0],pelle[1],pelle[2]);
   if(vicino){
@@ -3936,10 +3967,22 @@ function disegnaPersona(x,y,z,ang,fase,col,pelle,vicino,puoEssereRobot){
               pelle[0]*cp,pelle[1]*cp*0.9,pelle[2]*cp*0.85);
     }
     for(let l=-1;l<=1;l+=2){                                   // occhi
+      if(cyb&&l===lato) continue;                              // da quel lato c'e' la piastra
       disegna(M.sfera,fx(0.205*k,0.085*k*l),fy(0.205*k,0.085*k*l),testa+0.035*k,ang,
               0.055*k,0.055*k,0.062*k,0.98,0.98,1);
       disegna(M.sfera,fx(0.245*k,0.085*k*l),fy(0.245*k,0.085*k*l),testa+0.035*k,ang,
               0.028*k,0.03*k,0.034*k,0.08,0.09,0.12);
+    }
+    if(cyb){                                                   // mezza faccia di metallo
+      usaMesh(M.box);
+      disegna(M.box,fx(0.16*k,0.085*k*lato),fy(0.16*k,0.085*k*lato),testa-0.06*k,ang,
+              0.14*k,0.115*k,0.21*k,met[0],met[1],met[2]);
+      disegna(M.box,fx(-0.02*k,0.115*k*lato),fy(-0.02*k,0.115*k*lato),testa+0.12*k,ang,
+              0.022*k,0.022*k,0.14*k,snodo[0],snodo[1],snodo[2]);   // antennina
+      usaMesh({buf:M.box.buf,n:M.box.n,tex:TEX.piatta,piatto:1});
+      disegna(M.box,fx(0.235*k,0.085*k*lato),fy(0.235*k,0.085*k*lato),testa+0.03*k,ang,
+              0.02*k,0.075*k,0.035*k,spia[0],spia[1],spia[2]);      // occhio acceso
+      usaMesh(M.sfera);
     }
     usaMesh(M.box);                                            // bocca
     disegna(M.box,fx(0.225*k,0),fy(0.225*k,0),testa-0.08*k,ang,0.03*k,0.085*k,0.022*k,0.45,0.22,0.22);
